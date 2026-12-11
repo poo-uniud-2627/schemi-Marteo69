@@ -16,42 +16,70 @@ public class VinceOBlocca implements Giocatore {
 
     @Override
     public Mossa scegli(UltimateTris partita) {
-        Mossa ultimaValida = null;
-        Mossa ultimaVincentePiccolo = null;
+        Mossa vincePiccolo = null;
+        Mossa blocca = null;
+        Mossa valida = null;
         
+        // controllo ogni griglia
         for (int rg = 0; rg < 3; rg++) {
             for (int cg = 0; cg < 3; cg++) {
-                if (partita.getVincitore(rg, cg) != null) continue;
-                Griglia<Segno> copiaPiccola = new Griglia<>(3, 3);
+                Griglia<Segno> copiaPiccola = copiaTrisPiccolo(partita, rg, cg);
+                // controllo se ci sono tris nella griglia piccola
                 for (int r = 0; r < 3; r++) {
                     for (int c = 0; c < 3; c++) {
-                        if (partita.get(rg, cg, r, c) != null) {
-                            copiaPiccola.metti(r, c, partita.get(rg, cg, r, c));
-                        }
-                    }
-                }
-
-                for (int r = 0; r < 3; r++) {
-                    for (int c = 0; c < 3; c++) {
+                        // controllo i tris che posso fare
                         if (!partita.isValida(rg, cg, r, c)) continue;
-                        ultimaValida = new Mossa(rg, cg, r, c);
-                        copiaPiccola.metti(r, c, partita.getTurno());
-                        if (copiaPiccola.tris() == partita.getTurno()) {
-                            ultimaVincentePiccolo = new Mossa(rg, cg, r, c);
-                            if (vittoriaGrande(rg, cg, partita)) return ultimaVincentePiccolo;
+                        valida = new Mossa(rg, cg, r, c);
+                        if (faTris(copiaPiccola, r, c, partita.getTurno())) {
+                            vincePiccolo = new Mossa(rg, cg, r, c);
+                            if (vincePartita(partita, rg, cg)) {
+                                return vincePiccolo;
+                            }
                         }
-                        copiaPiccola.svuota(r, c);
+                        // controllo i tris dell'avversario
+                        if (faTris(copiaPiccola, r, c, partita.getTurno().altro())) {
+                            blocca = new Mossa(rg, cg, r, c);
+                        }
                     }
                 }
             }
         }
 
-        if (ultimaVincentePiccolo != null) return ultimaVincentePiccolo;
-        
+        if (vincePiccolo != null) return vincePiccolo;
+        if (blocca != null) return blocca;
+        return valida;
     }
 
+    // crea la copia della griglia
+    private Griglia<Segno> copiaTrisPiccolo(UltimateTris partita, int rg, int cg) {
+        Griglia<Segno> copia = new Griglia<>(3, 3);
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 3; c++) {
+                Segno s = partita.get(rg, cg, r, c);
+                if (s != null) {
+                    copia.metti(r, c, s);
+                }
+            }
+        }
+        return copia;
+    }
+    
+    // se il segno inserito farebbe tris, non modifica la griglia
+    private boolean faTris(Griglia<Segno> griglia, int r, int c, Segno segno) {
+        if (!griglia.isVuota(r, c)) return false;
+        griglia.metti(r, c, segno);
+        if (griglia.tris() == segno) {
+            griglia.svuota(r, c);
+            return true;
+        }
+        else {
+            griglia.svuota(r, c);
+            return false;
+        }
+    }
+    
     // Controlla se la griglia piccola in rg cg vincente fa un tris nella griglia grande
-    private boolean vittoriaGrande(int rg, int cg, UltimateTris partita) {
+    private boolean vincePartita(UltimateTris partita, int rg, int cg) {
         Griglia<Segno> copiaGrande = new Griglia<>(3, 3);
         // copia del tris grande originale
         for (int i = 0; i < 3; i++) {
