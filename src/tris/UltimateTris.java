@@ -2,6 +2,9 @@
 // Consegna 7: la soluzione del docente. Consegna 8: da scrivere gli spettatori (aggiungiSpettatore e l'avviso in gioca).
 package tris;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import griglia.Griglia;
 
 /**
@@ -28,6 +31,7 @@ public class UltimateTris {
     private int rigaMandato = -1;      // il tris piccolo dove si è mandati; -1: dove si vuole
     private int colonnaMandato = -1;
     // scrivete qui il campo per gli spettatori
+    private List<Spettatore> spettatori;
 
     /** Una partita nuova: tutte le caselle vuote, tocca a X, si gioca dove si vuole, nessuno spettatore. */
     public UltimateTris() {
@@ -36,6 +40,7 @@ public class UltimateTris {
                 grande.metti(r, c, new Griglia<>(3, 3));
             }
         }
+        spettatori = new ArrayList<>();
     }
 
     /**
@@ -43,7 +48,8 @@ public class UltimateTris {
      * Aggiunto due volte, è avvisato due volte. Se spettatore è null lancia IllegalArgumentException.
      */
     public void aggiungiSpettatore(Spettatore spettatore) {
-        // scrivete qui
+        if (spettatore == null) throw new IllegalArgumentException("spettatore non può essere null");
+        spettatori.add(spettatore);
     }
 
     /** Chi deve giocare adesso: X o O. */
@@ -113,6 +119,10 @@ public class UltimateTris {
         colonnaMandato = colonna;
         turno = turno.altro();
         // scrivete qui l'avviso agli spettatori
+        Mossa mossa = new Mossa(rigaGrande, colonnaGrande, riga, colonna);
+        for (Spettatore spettatore : spettatori) {
+            spettatore.mossaFatta(mossa, turno.altro());
+        }
     }
 
     /** Vero se nel tris piccolo si può ancora giocare: non vinto e non pieno. */
